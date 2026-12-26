@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selamat Ulang Tahun</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Sacramento, Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Quicksand:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       1. PALET WARNA & PENGATURAN DASAR
+       ========================================================= */
+    :root {
+      --bg-top: #fff6f8;
+      --bg-bottom: #fde8ee;
+      --baby-pink: #f7c5d3;
+      --blush-soft: #fce4eb;
+      --dusty-rose: #d97d97;
+      --rose-deep: #c46883;
+      --cocoa-rose: #6e4752;
+      --cocoa-soft: #8d6772;
+      --pearl: rgba(255, 255, 255, 0.85);
+      --hairline: rgba(217, 125, 151, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cocoa-rose);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9) 0%, transparent 48%),
+        radial-gradient(circle at 82% 85%, rgba(247, 197, 211, 0.45) 0%, transparent 50%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-script {
+      font-family: 'Sacramento', cursive;
+      font-weight: 400;
+    }
+
+    .font-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Canvas lembut untuk kelopak & hati melayang */
+    #ambientCanvas,
+    #burstCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambientCanvas { z-index: 0; }
+    #burstCanvas { z-index: 40; }
+
+    /* =========================================================
+       2. TRANSISI ANTAR LAYAR (2 STATE BERSIH)
+       ========================================================= */
+    .screen {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    .screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      transform: translateY(14px);
+    }
+
+    /* =========================================================
+       3. LAYAR PEMBUKA (OPENING SCREEN)
+       ========================================================= */
+    #openingScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .opening-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      letter-spacing: 0.02em;
+      color: var(--cocoa-rose);
+      margin-bottom: 28px;
+      opacity: 0.92;
+    }
+
+    .envelope-trigger {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      display: inline-block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+      filter: drop-shadow(0 18px 34px rgba(217, 125, 151, 0.28));
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .envelope-trigger:hover {
+      transform: translateY(-6px) scale(1.02);
+      filter: drop-shadow(0 24px 42px rgba(217, 125, 151, 0.36));
+    }
+
+    .envelope-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .envelope-trigger.opening-anim {
+      animation: none;
+      transform: translateY(-10px) scale(1.05);
+      opacity: 0;
+      transition: transform 0.65s ease, opacity 0.6s ease;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Tombol Pill Lembut */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 125, 151, 0.45);
+      background: linear-gradient(135deg, #ffffff 0%, var(--blush-soft) 100%);
+      color: var(--cocoa-rose);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(217, 125, 151, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease, color 0.28s ease;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, var(--baby-pink) 0%, var(--dusty-rose) 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(217, 125, 151, 0.3);
+    }
+
+    .pill-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .pill-btn.ghost {
+      background: rgba(255, 255, 255, 0.65);
+      padding: 10px 24px;
+      font-size: 0.86rem;
+    }
+
+    .opening-btn-wrap {
+      margin-top: 30px;
+    }
+
+    /* =========================================================
+       4. TOMBOL MUSIK MENGAMBANG (POJOK KANAN ATAS)
+       ========================================================= */
+    #musicBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 125, 151, 0.35);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--dusty-rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 125, 151, 0.14);
+      transition: transform 0.25s ease, background 0.25s ease, opacity 0.5s ease;
+    }
+
+    #musicBtn:hover {
+      background: rgba(255, 255, 255, 0.92);
+      transform: scale(1.06);
+    }
+
+    #musicBtn.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       5. LAYAR UTAMA (SINGLE CENTERED COLUMN, AIRY)
+       ========================================================= */
+    #mainScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 64px 22px 72px;
+    }
+
+    .main-column {
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-bow {
+      margin-bottom: 10px;
+      filter: drop-shadow(0 8px 16px rgba(217, 125, 151, 0.22));
+    }
+
+    .main-title {
+      font-family: 'Sacramento', cursive;
+      font-size: clamp(3rem, 9vw, 4.4rem);
+      line-height: 1.05;
+      color: var(--dusty-rose);
+      margin-bottom: 8px;
+    }
+
+    .main-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 3.2vw, 1.32rem);
+      color: var(--cocoa-soft);
+      line-height: 1.5;
+      max-width: 420px;
+      margin-bottom: 40px;
+    }
+
+    /* =========================================================
+       6. KUE ULANG TAHUN MINIMALIS & LILIN
+       ========================================================= */
+    .cake-section {
+      width: 100%;
+      margin-bottom: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake-clickable {
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .cake-clickable:hover {
+      transform: translateY(-3px);
+    }
+
+    #cakeSvg {
+      width: 240px;
+      max-width: 72vw;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 14px 26px rgba(217, 125, 151, 0.18));
+    }
+
+    .flame {
+      transform-origin: center bottom;
+      transform-box: fill-box;
+      animation: flicker 0.55s ease-in-out infinite alternate;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .flame.extinguished {
+      opacity: 0;
+      transform: scale(0.2) translateY(6px);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1, 1) rotate(-2deg); }
+      100% { transform: scale(1.07, 0.94) rotate(2deg); }
+    }
+
+    .smoke-wisp {
+      opacity: 0;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    .smoke-wisp.rising {
+      animation: smokeUp 1.8s ease-out forwards;
+    }
+
+    @keyframes smokeUp {
+      0% { opacity: 0.65; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-36px) scale(2); }
+    }
+
+    .cake-hint {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--cocoa-soft);
+      letter-spacing: 0.03em;
+      min-height: 20px;
+    }
+
+    .wish-reveal {
+      margin-top: 12px;
+      max-width: 400px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .wish-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .wish-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      color: var(--rose-deep);
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--cocoa-soft);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(217, 125, 151, 0.45);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--dusty-rose);
+    }
+
+    /* =========================================================
+       7. SURAT UCAPAN LEMBUT (AIRY, TANPA KOTAK BERAT)
+       ========================================================= */
+    .letter-wrap {
+      width: 100%;
+      padding: 36px 26px;
+      background: rgba(255, 255, 255, 0.44);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 28px;
+      margin-bottom: 42px;
+      position: relative;
+    }
+
+    .letter-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--baby-pink);
+    }
+
+    .letter-ornament::before,
+    .letter-ornament::after {
+      content: '';
+      width: 48px;
+      height: 1px;
+      background: var(--hairline);
+    }
+
+    .letter-content {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.12rem, 2.8vw, 1.24rem);
+      line-height: 1.85;
+      color: var(--cocoa-rose);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .letter-sign {
+      margin-top: 22px;
+      font-family: 'Sacramento', cursive;
+      font-size: 2rem;
+      color: var(--dusty-rose);
+    }
+
+    /* =========================================================
+       8. FOOTER INTERAKTIF & TOAST LEMBUT
+       ========================================================= */
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .heart-counter {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--cocoa-soft);
+      min-height: 20px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .heart-counter.visible {
+      opacity: 1;
+    }
+
+    #softToast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 50;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 125, 151, 0.35);
+      color: var(--cocoa-rose);
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(217, 125, 151, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #softToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsif ekstra untuk layar kecil */
+    @media (max-width: 480px) {
+      #mainScreen {
+        padding: 58px 16px 64px;
+      }
+      .letter-wrap {
+        padding: 28px 18px;
+      }
+      #musicBtn {
+        top: 14px;
+        right: 14px;
+        width: 38px;
+        height: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lapisan Canvas: Kelopak mawar lembut & letupan hati/konfeti -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <canvas id="burstCanvas" aria-hidden="true"></canvas>
+
+  <!-- Tombol Musik Mengambang (muncul di layar utama) -->
+  <button type="button" id="musicBtn" class="is-hidden" aria-label="Nyalakan atau matikan musik" title="Musik">
+    <!-- Ikon suara aktif -->
+    <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+    <!-- Ikon suara mati -->
+    <svg id="iconSoundOff" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+      <line x1="3" y1="3" x2="21" y2="21"></line>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       STATE 1: LAYAR PEMBUKA (ENVELOPE & BOW)
+       ========================================================= -->
+  <section id="openingScreen" class="screen" aria-label="Amplop ucapan ulang tahun">
+    <p class="opening-label"></p>
+
+    <button type="button" id="envelopeBtn" class="envelope-trigger" aria-label="Buka amplop ucapan">
+      <svg width="248" height="168" viewBox="0 0 260 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Badan amplop -->
+        <rect x="10" y="20" width="240" height="146" rx="18" fill="#fffaf9" stroke="#f0c3cf" stroke-width="1.8"/>
+        <!-- Lipatan bawah -->
+        <path d="M16 158 L130 88 L244 158" stroke="#f5d5de" stroke-width="1.5" fill="#fdeef2" fill-opacity="0.55"/>
+        <!-- Lipatan atas -->
+        <path d="M16 26 Q130 112 244 26" fill="#fff1f5" stroke="#e9b8c7" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Titik mutiara sudut -->
+        <circle cx="30" cy="146" r="2.2" fill="#f7c5d3"/>
+        <circle cx="230" cy="146" r="2.2" fill="#f7c5d3"/>
+        <!-- Pita satin mungil di atas segel -->
+        <path d="M130 84 C112 66, 94 74, 100 88 C104 97, 118 93, 130 86Z" fill="#f7c5d3"/>
+        <path d="M130 84 C148 66, 166 74, 160 88 C156 97, 142 93, 130 86Z" fill="#f7c5d3"/>
+        <!-- Segel hati wax blush -->
+        <circle cx="130" cy="88" r="19" fill="#d97d97" stroke="#fff6f8" stroke-width="2.5"/>
+        <path d="M130 96 C130 96 121 90.5 121 85 C121 82 123.5 80 126 80 C127.8 80 129.3 81 130 82.4 C130.7 81 132.2 80 134 80 C136.5 80 139 82 139 85 C139 90.5 130 96 130 96Z" fill="#fff6f8"/>
+      </svg>
+    </button>
+
+    <div class="opening-btn-wrap">
+      <button type="button" id="openBtn" class="pill-btn">Buka</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STATE 2: LAYAR UTAMA (UCAPAN, KUE, SURAT)
+       ========================================================= -->
+  <main id="mainScreen" class="screen is-hidden">
+    <div class="main-column">
+
+      <!-- Pita satin coquette di bagian atas -->
+      <div class="top-bow" aria-hidden="true">
+        <svg width="112" height="58" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 28 C48 42, 36 52, 26 58 L38 54 L44 60 C52 50, 58 40, 60 28Z" fill="#f3b8c9"/>
+          <path d="M60 28 C72 42, 84 52, 94 58 L82 54 L76 60 C68 50, 62 40, 60 28Z" fill="#f3b8c9"/>
+          <path d="M58 24 C38 2, 10 10, 14 28 C17 42, 42 38, 58 28Z" fill="#f7c5d3" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M62 24 C82 2, 110 10, 106 28 C103 42, 78 38, 62 28Z" fill="#f7c5d3" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="60" cy="26" r="7" fill="#ffffff" stroke="#e3a7b9" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Judul & Subjudul -->
+      <h1 class="main-title">HaBeDe</h1>
+      <p class="main-subtitle">
+        Andini Emiliya Wijaya
+      </p>
+
+      <!-- Kue Ulang Tahun Minimalis (Satu Tingkat + 3 Lilin Pastel) -->
+      <section class="cake-section" aria-label="Kue ulang tahun interaktif">
+        <div id="cakeTrigger" class="cake-clickable" role="button" tabindex="0" aria-label="Ketuk untuk meniup lilin">
+          <svg id="cakeSvg" viewBox="0 0 260 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Piring tipis -->
+            <ellipse cx="130" cy="186" rx="102" ry="12" fill="#ffffff" stroke="#f0c8d4" stroke-width="1.5"/>
+            <ellipse cx="130" cy="183" rx="86" ry="7" fill="#fdeef2"/>
+
+            <!-- Badan kue satu tingkat -->
+            <rect x="52" y="106" width="156" height="74" rx="18" fill="#f9d8e2"/>
+            <!-- Krim lembut di bagian atas -->
+            <path d="M52 120 Q68 134 84 120 Q100 134 116 120 Q132 134 148 120 Q164 134 180 120 Q194 134 208 120 L208 112 Q208 102 194 102 L66 102 Q52 102 52 112 Z" fill="#fffaf9"/>
+
+            <!-- Titik mutiara kecil -->
+            <g fill="#ffffff" stroke="#ecc0cd" stroke-width="0.9">
+              <circle cx="74" cy="156" r="3.4"/>
+              <circle cx="102" cy="162" r="3.2"/>
+              <circle cx="158" cy="162" r="3.2"/>
+              <circle cx="186" cy="156" r="3.4"/>
+            </g>
+
+            <!-- Pita kecil di depan kue -->
+            <path d="M130 150 C118 140, 108 146, 112 154 C115 160, 124 156, 130 152Z" fill="#d97d97"/>
+            <path d="M130 150 C142 140, 152 146, 148 154 C145 160, 136 156, 130 152Z" fill="#d97d97"/>
+            <circle cx="130" cy="151" r="3.5" fill="#fff6f8"/>
+
+            <!-- Lilin 1 (kiri) -->
+            <g>
+              <rect x="92" y="64" width="7" height="40" rx="3.5" fill="#fffaf9" stroke="#f0c3cf" stroke-width="1"/>
+              <line x1="95.5" y1="64" x2="95.5" y2="57" stroke="#6e4752" stroke-width="1.4" stroke-linecap="round"/>
+              <g class="flame" data-flame>
+                <path d="M95.5 39 C100.5 46, 100.5 52, 95.5 57 C90.5 52, 90.5 46, 95.5 39Z" fill="#f7b97c"/>
+                <path d="M95.5 45 C98 49, 98 53, 95.5 55.5 C93 53, 93 49, 95.5 45Z" fill="#fff6cc"/>
+              </g>
+              <circle class="smoke-wisp" cx="95.5" cy="52" r="5" fill="#e6d3d8"/>
+            </g>
+
+            <!-- Lilin 2 (tengah) -->
+            <g>
+              <rect x="126.5" y="56" width="7" height="48" rx="3.5" fill="#fce4eb" stroke="#e3a7b9" stroke-width="1"/>
+              <line x1="130" y1="56" x2="130" y2="49" stroke="#6e4752" stroke-width="1.4" stroke-linecap="round"/>
+              <g class="flame" data-flame>
+                <path d="M130 30 C135.5 38, 135.5 44, 130 49 C124.5 44, 124.5 38, 130 30Z" fill="#f7b97c"/>
+                <path d="M130 36 C132.8 40.5, 132.8 44.5, 130 47.5 C127.2 44.5, 127.2 40.5, 130 36Z" fill="#fff6cc"/>
+              </g>
+              <circle class="smoke-wisp" cx="130" cy="44" r="5" fill="#e6d3d8"/>
+            </g>
+
+            <!-- Lilin 3 (kanan) -->
+            <g>
+              <rect x="161" y="64" width="7" height="40" rx="3.5" fill="#fffaf9" stroke="#f0c3cf" stroke-width="1"/>
+              <line x1="164.5" y1="64" x2="164.5" y2="57" stroke="#6e4752" stroke-width="1.4" stroke-linecap="round"/>
+              <g class="flame" data-flame>
+                <path d="M164.5 39 C169.5 46, 169.5 52, 164.5 57 C159.5 52, 159.5 46, 164.5 39Z" fill="#f7b97c"/>
+                <path d="M164.5 45 C167 49, 167 53, 164.5 55.5 C162 53, 162 49, 164.5 45Z" fill="#fff6cc"/>
+              </g>
+              <circle class="smoke-wisp" cx="164.5" cy="52" r="5" fill="#e6d3d8"/>
+            </g>
+          </svg>
+        </div>
+
+        <p id="cakeHint" class="cake-hint">Ketuk kue untuk meniup lilin</p>
+
+        <div id="wishReveal" class="wish-reveal">
+          <p class="wish-text"></p>
+          <button type="button" id="relightBtn" class="text-link-btn">Nyalakan lagi</button>
+        </div>
+      </section>
+
+      <!-- Surat Ulang Tahun Singkat & Tulus -->
+      <article class="letter-wrap" aria-label="Surat ucapan ulang tahun">
+        <div class="letter-ornament" aria-hidden="true">
+          <svg width="26" height="16" viewBox="0 0 28 18" fill="none">
+            <path d="M14 9 C9 3, 2 5, 3 10 C4 14, 10 12, 14 9Z" fill="#f7c5d3"/>
+            <path d="M14 9 C19 3, 26 5, 25 10 C24 14, 18 12, 14 9Z" fill="#f7c5d3"/>
+            <circle cx="14" cy="9" r="2.2" fill="#d97d97"/>
+          </svg>
+        </div>
+
+        <div class="letter-content">
+          <p>
+            HBD Elyn... semoga panjang umur, sehat selalu, dan ditahun yang baru ini koe harus jadi orang yang lebih baik dari tahun sebelumnya. Semoga cepet kebeli RTX 5090 biar bisa gaming rata kanan, aamiin. Sorry ya diriku ga bisa ngasih apa-apa... kalo mau minta apa-apa minta Bang Jar aja wkwk. HBD Elyn, sehat-sehat selalu yak. GBU ✨
+          </p>
+        </div>
+
+        <div class="letter-sign"></div>
+      </article>
+
+      <!-- Footer Interaktif -->
+      <footer class="footer-actions">
+        <button type="button" id="sendHeartBtn" class="pill-btn">Kirim Hati</button>
+        <button type="button" id="closeBtn" class="pill-btn ghost">Tutup &amp; Ulangi</button>
+      </footer>
+      <p id="heartCounter" class="heart-counter" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <!-- Toast Lembut -->
+  <div id="softToast" role="status" aria-live="polite">Peluk hangat terkirim</div>
+
+  <script>
+    /* =========================================================
+       1. KOTAK MUSIK LEMBUT (WEB AUDIO API - HAPPY BIRTHDAY)
+       ========================================================= */
+    const MusicBox = (() => {
+      let ctx = null;
+      let isPlaying = false;
+      let isMuted = false;
+      let timer = null;
+      let noteIdx = 0;
+
+      // Melodi "Happy Birthday" [frekuensi Hz, ketukan]
+      const melody = [
+        [392.00, 0.75], [392.00, 0.25], [440.00, 1.0], [392.00, 1.0], [523.25, 1.0], [493.88, 2.0],
+        [392.00, 0.75], [392.00, 0.25], [440.00, 1.0], [392.00, 1.0], [587.33, 1.0], [523.25, 2.0],
+        [392.00, 0.75], [392.00, 0.25], [783.99, 1.0], [659.25, 1.0], [523.25, 1.0], [493.88, 1.0], [440.00, 2.0],
+        [698.46, 0.75], [698.46, 0.25], [659.25, 1.0], [523.25, 1.0], [587.33, 1.0], [523.25, 2.6]
+      ];
+
+      function unlock() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function playBell(freq, duration = 1.2, volume = 0.055, delay = 0) {
+        if (isMuted) return;
+        unlock();
+        if (!ctx) return;
+        const start = ctx.currentTime + delay;
+
+        const sine = ctx.createOscillator();
+        const tri = ctx.createOscillator();
+        const overtoneGain = ctx.createGain();
+        const masterGain = ctx.createGain();
+
+        sine.type = 'sine';
+        sine.frequency.setValueAtTime(freq, start);
+
+        tri.type = 'triangle';
+        tri.frequency.setValueAtTime(freq * 2, start);
+        overtoneGain.gain.setValueAtTime(0.14, start);
+
+        masterGain.gain.setValueAtTime(0.0001, start);
+        masterGain.gain.linearRampToValueAtTime(volume, start + 0.018);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        sine.connect(masterGain);
+        tri.connect(overtoneGain);
+        overtoneGain.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        sine.start(start);
+        tri.start(start);
+        sine.stop(start + duration + 0.04);
+        tri.stop(start + duration + 0.04);
+      }
+
+      function scheduleNext() {
+        if (!isPlaying || isMuted) return;
+        const [freq, beats] = melody[noteIdx];
+        playBell(freq, 1.15, 0.048);
+        noteIdx = (noteIdx + 1) % melody.length;
+        timer = setTimeout(scheduleNext, beats * 430);
+      }
+
+      function syncIcon() {
+        const onIcon = document.getElementById('iconSoundOn');
+        const offIcon = document.getElementById('iconSoundOff');
+        onIcon.style.display = isMuted ? 'none' : 'block';
+        offIcon.style.display = isMuted ? 'block' : 'none';
+      }
+
+      return {
+        start() {
+          unlock();
+          if (isPlaying) return;
+          isPlaying = true;
+          clearTimeout(timer);
+          if (!isMuted) scheduleNext();
+          syncIcon();
+        },
+        toggleMute() {
+          unlock();
+          isMuted = !isMuted;
+          clearTimeout(timer);
+          if (!isMuted && isPlaying) {
+            scheduleNext();
+          }
+          syncIcon();
+        },
+        playChime() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playBell(f, 1.1, 0.045, i * 0.09);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================
+       2. CANVAS AMBIENT & LETUPAN HATI / KELOPAK LEMBUT
+       ========================================================= */
+    const ambientCanvas = document.getElementById('ambientCanvas');
+    const aCtx = ambientCanvas.getContext('2d');
+    const burstCanvas = document.getElementById('burstCanvas');
+    const bCtx = burstCanvas.getContext('2d');
+
+    let ambientItems = [];
+    let burstItems = [];
+    let burstRaf = null;
+
+    function resizeCanvases() {
+      ambientCanvas.width = burstCanvas.width = window.innerWidth;
+      ambientCanvas.height = burstCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    for (let i = 0; i < 18; i++) {
+      ambientItems.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: 4 + Math.random() * 5,
+        vy: 0.25 + Math.random() * 0.45,
+        vx: (Math.random() - 0.5) * 0.25,
+        rot: Math.random() * Math.PI * 2,
+        isHeart: i % 3 === 0
+      });
+    }
+
+    function drawMiniHeart(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.55, -s * 1.15, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.55, -s * 1.15, s, -s * 0.45, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderAmbient() {
+      aCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+      for (const p of ambientItems) {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 0.006;
+        if (p.y > ambientCanvas.height + 24) {
+          p.y = -20;
+          p.x = Math.random() * ambientCanvas.width;
+        }
+        if (p.isHeart) {
+          drawMiniHeart(aCtx, p.x, p.y, p.size * 1.2, '#e89bb2', 0.32);
+        } else {
+          aCtx.save();
+          aCtx.globalAlpha = 0.42;
+          aCtx.translate(p.x, p.y);
+          aCtx.rotate(p.rot);
+          aCtx.fillStyle = '#f7c5d3';
+          aCtx.beginPath();
+          aCtx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+          aCtx.fill();
+          aCtx.restore();
+        }
+      }
+      requestAnimationFrame(renderAmbient);
+    }
+
+    function spawnBurst(count = 28, riseFromBottom = false) {
+      const colors = ['#f7c5d3', '#e89bb2', '#d97d97', '#fce4eb', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        burstItems.push({
+          x: riseFromBottom
+            ? window.innerWidth * (0.18 + Math.random() * 0.64)
+            : window.innerWidth * (0.25 + Math.random() * 0.5),
+          y: riseFromBottom
+            ? window.innerHeight - 40
+            : window.innerHeight * 0.42,
+          vx: (Math.random() - 0.5) * 3.6,
+          vy: riseFromBottom
+            ? -(2.4 + Math.random() * 3.2)
+            : -(1.8 + Math.random() * 3.4),
+          gravity: riseFromBottom ? -0.01 : 0.07,
+          size: 6 + Math.random() * 6,
+          color: colors[i % colors.length],
+          alpha: 0.9,
+          life: 115 + Math.random() * 45,
+          isHeart: i % 2 === 0
+        });
+      }
+      if (!burstRaf) stepBurst();
+    }
+
+    function stepBurst() {
+      bCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+      burstItems = burstItems.filter(p => p.life > 0 && p.alpha > 0.02);
+      for (const p of burstItems) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.life -= 1;
+        if (p.life < 40) p.alpha *= 0.94;
+
+        if (p.isHeart) {
+          drawMiniHeart(bCtx, p.x, p.y, p.size, p.color, p.alpha);
+        } else {
+          bCtx.save();
+          bCtx.globalAlpha = p.alpha;
+          bCtx.translate(p.x, p.y);
+          bCtx.fillStyle = p.color;
+          bCtx.beginPath();
+          bCtx.ellipse(0, 0, p.size * 0.7, p.size * 0.42, p.vx * 0.2, 0, Math.PI * 2);
+          bCtx.fill();
+          bCtx.restore();
+        }
+      }
+      burstRaf = burstItems.length ? requestAnimationFrame(stepBurst) : null;
+    }
+
+    /* =========================================================
+       3. INTERAKSI HALAMAN, KUE, HATI & TOAST
+       ========================================================= */
+    const openingScreen = document.getElementById('openingScreen');
+    const mainScreen = document.getElementById('mainScreen');
+    const envelopeBtn = document.getElementById('envelopeBtn');
+    const openBtn = document.getElementById('openBtn');
+    const musicBtn = document.getElementById('musicBtn');
+
+    function openGreeting() {
+      MusicBox.start();
+      envelopeBtn.classList.add('opening-anim');
+      spawnBurst(36, false);
+
+      setTimeout(() => {
+        openingScreen.classList.add('is-hidden');
+        mainScreen.classList.remove('is-hidden');
+        musicBtn.classList.remove('is-hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }, 420);
+    }
+
+    function closeGreeting() {
+      mainScreen.classList.add('is-hidden');
+      musicBtn.classList.add('is-hidden');
+      envelopeBtn.classList.remove('opening-anim');
+      openingScreen.classList.remove('is-hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    envelopeBtn.addEventListener('click', openGreeting);
+    openBtn.addEventListener('click', openGreeting);
+    document.getElementById('closeBtn').addEventListener('click', closeGreeting);
+    musicBtn.addEventListener('click', () => MusicBox.toggleMute());
+
+    // Interaksi Kue Ulang Tahun (Tiup & Nyalakan Lilin)
+    let candlesLit = true;
+    const flames = document.querySelectorAll('[data-flame]');
+    const smokes = document.querySelectorAll('.smoke-wisp');
+    const cakeHint = document.getElementById('cakeHint');
+    const wishReveal = document.getElementById('wishReveal');
+
+    function blowOutCandles() {
+      if (!candlesLit) return;
+      candlesLit = false;
+      flames.forEach(f => f.classList.add('extinguished'));
+      smokes.forEach(s => {
+        s.classList.remove('rising');
+        void s.offsetWidth;
+        s.classList.add('rising');
+      });
+      cakeHint.textContent = '';
+      wishReveal.classList.add('visible');
+      MusicBox.playChime();
+      spawnBurst(32, false);
+    }
+
+    function relightCandles() {
+      candlesLit = true;
+      flames.forEach(f => f.classList.remove('extinguished'));
+      smokes.forEach(s => s.classList.remove('rising'));
+      wishReveal.classList.remove('visible');
+      cakeHint.textContent = 'Ketuk kue untuk meniup lilin';
+    }
+
+    const cakeTrigger = document.getElementById('cakeTrigger');
+    cakeTrigger.addEventListener('click', blowOutCandles);
+    cakeTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        blowOutCandles();
+      }
+    });
+    document.getElementById('relightBtn').addEventListener('click', relightCandles);
+
+    // Kirim Hati & Toast Lembut
+    let heartCount = 0;
+    let toastTimer = null;
+    const softToast = document.getElementById('softToast');
+    const heartCounter = document.getElementById('heartCounter');
+
+    function showToast(message) {
+      softToast.textContent = message;
+      softToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => softToast.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('sendHeartBtn').addEventListener('click', () => {
+      heartCount += 1;
+      MusicBox.playChime();
+      spawnBurst(20, true);
+      showToast('Peluk hangat terkirim');
+      heartCounter.textContent = `${heartCount} hati dikirim hari ini`;
+      heartCounter.classList.add('visible');
+    });
+
+    // Jalankan animasi latar lembut
+    renderAmbient();
+  </script>
+</body>
+</html>
